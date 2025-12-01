@@ -1,0 +1,18 @@
+FROM alpine:latest
+
+# Utilise le miroir rapide de Cloudflare + retry automatique
+RUN echo "http://dl-cdn.alpinelinux.org/alpine/v3.20/main"     > /etc/apk/repositories && \
+    echo "http://dl-cdn.alpinelinux.org/alpine/v3.20/community" >> /etc/apk/repositories && \
+    apk update && \
+    apk add --no-cache nginx && \
+    rm -rf /var/cache/apk/*
+
+# Crée le répertoire et la page
+RUN mkdir -p /var/www/html && \
+    echo "<h1>Application Deployed via Terraform IaC!</h1>" > /var/www/html/index.html
+
+# Configuration Nginx minimale
+RUN echo -e "server {\n    listen 80;\n    root /var/www/html;\n    index index.html;\n}" > /etc/nginx/http.d/default.conf
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]

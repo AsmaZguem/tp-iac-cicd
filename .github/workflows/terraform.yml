@@ -1,0 +1,48 @@
+name: "Terraform IaC + CI/CD"
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform:
+    name: "Déploiement Automatique Docker avec Terraform"
+    runs-on: ubuntu-latest
+
+    # Autorise le job à créer et détruire des conteneurs sur le runner
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.0
+
+      - name: Vérification version Terraform
+        run: terraform --version
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Format (propreté)
+        run: terraform fmt -check
+
+      - name: Terraform Plan
+        run: terraform plan -no-color
+
+      - name: Terraform Apply (uniquement sur push vers main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: terraform apply -auto-approve
+
+      # Optionnel : nettoyage propre (recommandé pour ne pas laisser traîner les conteneurs)
+      - name: Nettoyage après Apply (destroy)
+        if: success() || failure()
+        run: |
+          terraform destroy -auto-approve || true
