@@ -19,5 +19,5 @@ variable "db_password" {
 variable "app_port_external" {
   description = "Port externe pour l'app"
   type        = number
-  default     = 8080
+  default     = 9090
 }
